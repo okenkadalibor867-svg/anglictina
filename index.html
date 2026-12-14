@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c8341f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Angličtina">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Angličtina – slovesa a B2</title>
+<meta name="claude:search" content="Mobilní aplikace na učení angličtiny se dvěma záložkami: nepravidelná slovesa a test B2. Slovesa se procvičují kartičkami, psaním tvarů, kvízem a přehledem, s chytrým opakováním, které naučená slovesa ukazuje jen občas. Část B2 nabízí nekonečné procvičování ve formátu zkoušky B2 First (Use of English) s okamžitým vysvětlením a opakováním chyb. Funguje i offline.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf5,#14110f);--card:light-dark(#ffffff,#221d1a);--ink:light-dark(#1c1410,#f6eee8);
+--mute:light-dark(#6b5d55,#b5a69c);--line:light-dark(#ecdfd5,#3a312b);
+--acc:#c8341f;--acc2:light-dark(#fbe3dc,#4a221a);--acct:light-dark(#c8341f,#ff9b88);
+--ok:light-dark(#1d7a3e,#5fd38a);--okb:light-dark(#e2f5e8,#183524);--bad:light-dark(#b3261e,#ff8a80);--badb:light-dark(#fde4e1,#3e1c19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{background:var(--acc);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 18px 20px}
+header h1{margin:0;font-size:30px;line-height:1.05;font-weight:800}
+header p{margin:6px 0 0;opacity:.9;font-size:15px}
+main{max-width:640px;margin:0 auto;padding:16px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:9}
+nav.tabs button{font-size:16px;min-height:56px;border:0;border-radius:14px;background:none;color:var(--mute)}
+nav.tabs button[aria-selected=true]{background:var(--acc2);color:var(--acct)}
+button{font:600 17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:52px;padding:0 18px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible,.flip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.modes button{min-height:72px;text-align:left;line-height:1.2}
+.modes button small,.tests button small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-top:4px}
+.modes button[aria-pressed=true]{border-color:var(--acc);background:var(--acc2)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:26px;line-height:1.1}.stat span{font-size:13px;color:var(--mute)}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:12px 0 4px}.bar i{display:block;height:100%;background:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0}
+.flip{perspective:1000px;height:300px;margin:14px 0;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center}
+.flip .f{background:var(--acc);color:#fff}
+.flip .b{background:var(--card);border:2px solid var(--acc);transform:rotateY(180deg)}
+.big{font-size:40px;font-weight:800;line-height:1.05;overflow-wrap:anywhere}
+.cz{font-size:22px;color:var(--mute)}
+.forms{display:grid;gap:8px;width:100%}
+.forms div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:22px;font-weight:600}
+.forms small{font-size:13px;color:var(--mute);font-weight:400;align-self:center}
+.hint{font-size:14px;color:var(--mute);margin-top:12px}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+input[type=text]{width:100%;font:600 20px system-ui,sans-serif;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+input.ok{border-color:var(--ok);background:var(--okb)}input.bad{border-color:var(--bad);background:var(--badb)}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opts button{text-align:left;min-height:56px}
+.opts button.ok{border-color:var(--ok);background:var(--okb)}.opts button.bad{border-color:var(--bad);background:var(--badb)}
+.fb{border-radius:14px;padding:12px 14px;margin-top:12px;font-size:15px}
+.fb.ok{background:var(--okb);color:var(--ok)}.fb.bad{background:var(--badb);color:var(--bad)}
+.fb b{font-size:17px}.fb .ex{color:var(--ink);margin-top:6px}
+h2{font-size:24px;margin:8px 0 4px;line-height:1.15}
+.q{font-size:19px;line-height:1.5}
+.gap{display:inline-block;border-bottom:2px solid var(--acc);min-width:60px}
+.key{display:inline-block;background:var(--acc);color:#fff;font-weight:800;letter-spacing:.02em;border-radius:8px;padding:2px 10px;margin:8px 0}
+.tests{display:grid;gap:10px;margin-top:12px}
+.tests button{text-align:left;min-height:76px;line-height:1.25;padding:12px 16px}
+.tag{font-size:13px;font-weight:700;color:var(--acct)}
+.vl{display:grid;gap:0}
+.vl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:6px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:15px}
+.vl div small{grid-column:1/-1;color:var(--mute);font-size:13px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--line)}
+.d1{background:#e3a008}.d2{background:var(--ok)}.d0{background:var(--bad)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.flip .in{transition:none}}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">Nepravidelná slovesa</h1><p id="sub">Kartičky, psaní, kvíz a chytré opakování</p></header>
+<main>
+<section id="v-verbs">
+  <div class="stats">
+    <div class="stat"><b id="s-known">0</b><span>naučeno</span></div>
+    <div class="stat"><b id="s-due">0</b><span>k opakování</span></div>
+    <div class="stat"><b id="s-rate">–</b><span>úspěšnost</span></div>
+  </div>
+  <div class="bar"><i id="s-bar" style="width:0"></i></div>
+  <div class="hint" id="s-txt"></div>
+  <div class="modes" role="group" aria-label="Režim učení">
+    <button data-m="cards">Kartičky<small>otoč a ohodnoť se</small></button>
+    <button data-m="write">Psaní tvarů<small>napiš minulý čas a příčestí</small></button>
+    <button data-m="quiz">Kvíz<small>vyber správný tvar</small></button>
+    <button data-m="weak">Opakovat chyby<small>jen problémová slovesa</small></button>
+    <button data-m="list" style="grid-column:1/-1;min-height:56px">Přehled všech sloves<small>tabulka tvarů a stav naučení</small></button>
+  </div>
+  <div id="play"></div>
+  <button id="reset" style="width:100%;margin-top:24px;font-size:15px;min-height:44px">Vynulovat pokrok sloves</button>
+</section>
+<section id="v-b2" hidden><div id="b2"></div></section>
+</main>
+<nav class="tabs" role="tablist">
+  <button role="tab" id="t-verbs" aria-selected="true">Nepravidelná slovesa</button>
+  <button role="tab" id="t-b2" aria-selected="false">Test B2</button>
+</nav>
+<script>
+{
+// [infinitive, past, past participle, czech]; alternatives separated by "/"
+const V=[
+["be","was/were","been","být"],["bear","bore","born/borne","nést, snést, rodit"],["beat","beat","beaten","bít, porazit"],["become","became","become","stát se"],
+["begin","began","begun","začít"],["bend","bent","bent","ohnout"],["bet","bet","bet","vsadit se"],["bind","bound","bound","svázat"],["bite","bit","bitten","kousnout"],
+["bleed","bled","bled","krvácet"],["blow","blew","blown","foukat"],["break","broke","broken","rozbít"],["bring","brought","brought","přinést"],
+["build","built","built","stavět"],["burn","burnt/burned","burnt/burned","hořet, pálit"],["burst","burst","burst","prasknout"],["buy","bought","bought","koupit"],
+["catch","caught","caught","chytit"],["choose","chose","chosen","vybrat"],["come","came","come","přijít"],["cost","cost","cost","stát (o ceně)"],
+["creep","crept","crept","plížit se"],["cut","cut","cut","řezat"],["deal","dealt","dealt","jednat, obchodovat"],["dig","dug","dug","kopat"],
+["do","did","done","dělat"],["draw","drew","drawn","kreslit, táhnout"],["dream","dreamt/dreamed","dreamt/dreamed","snít"],["drink","drank","drunk","pít"],
+["drive","drove","driven","řídit"],["eat","ate","eaten","jíst"],["fall","fell","fallen","padat"],["feed","fed","fed","krmit"],["feel","felt","felt","cítit"],
+["fight","fought","fought","bojovat"],["find","found","found","najít"],["flee","fled","fled","prchnout"],["fly","flew","flown","letět"],["forbid","forbade","forbidden","zakázat"],
+["forget","forgot","forgotten","zapomenout"],["forgive","forgave","forgiven","odpustit"],["freeze","froze","frozen","mrznout"],["get","got","got/gotten","dostat"],
+["give","gave","given","dát"],["go","went","gone","jít"],["grow","grew","grown","růst"],["hang","hung","hung","viset, pověsit"],["have","had","had","mít"],
+["hear","heard","heard","slyšet"],["hide","hid","hidden","schovat"],["hit","hit","hit","udeřit"],["hold","held","held","držet"],["hurt","hurt","hurt","zranit, bolet"],
+["keep","kept","kept","držet, ponechat"],["kneel","knelt/kneeled","knelt/kneeled","klečet"],["know","knew","known","vědět, znát"],["lay","laid","laid","položit"],
+["lead","led","led","vést"],["lean","leant/leaned","leant/leaned","opírat se"],["learn","learnt/learned","learnt/learned","učit se"],["leave","left","left","odejít, nechat"],
+["lend","lent","lent","půjčit (komu)"],["let","let","let","nechat, dovolit"],["lie","lay","lain","ležet"],["light","lit","lit","zapálit, osvětlit"],["lose","lost","lost","ztratit, prohrát"],
+["make","made","made","vyrobit, udělat"],["mean","meant","meant","znamenat"],["meet","met","met","potkat"],["pay","paid","paid","platit"],["put","put","put","položit, dát"],
+["quit","quit","quit","skončit, opustit"],["read","read","read","číst"],["ride","rode","ridden","jet (na kole, koni)"],["ring","rang","rung","zvonit"],["rise","rose","risen","stoupat"],
+["run","ran","run","běžet"],["say","said","said","říct"],["see","saw","seen","vidět"],["seek","sought","sought","hledat"],["sell","sold","sold","prodat"],
+["send","sent","sent","poslat"],["set","set","set","nastavit, umístit"],["shake","shook","shaken","třást"],["shine","shone","shone","zářit"],["shoot","shot","shot","střílet"],
+["show","showed","shown/showed","ukázat"],["shrink","shrank","shrunk","srazit se"],["shut","shut","shut","zavřít"],["sing","sang","sung","zpívat"],["sink","sank","sunk","potopit se"],
+["sit","sat","sat","sedět"],["sleep","slept","slept","spát"],["slide","slid","slid","klouzat"],["smell","smelt/smelled","smelt/smelled","vonět, čichat"],["speak","spoke","spoken","mluvit"],
+["spend","spent","spent","utratit, strávit"],["spill","spilt/spilled","spilt/spilled","rozlít"],["spread","spread","spread","rozšířit"],["stand","stood","stood","stát"],
+["steal","stole","stolen","ukrást"],["stick","stuck","stuck","přilepit"],["sting","stung","stung","bodnout"],["strike","struck","struck","udeřit, stávkovat"],
+["swear","swore","sworn","přísahat, nadávat"],["sweep","swept","swept","zametat"],["swim","swam","swum","plavat"],["swing","swung","swung","houpat"],
+["take","took","taken","vzít"],["teach","taught","taught","učit (někoho)"],["tear","tore","torn","trhat"],["tell","told","told","říct (komu)"],["think","thought","thought","myslet"],
+["throw","threw","thrown","hodit"],["understand","understood","understood","rozumět"],["wake","woke","woken","probudit"],["wear","wore","worn","nosit (oblečení)"],
+["win","won","won","vyhrát"],["write","wrote","written","psát"]];
+
+// ---------- B2 First (Use of English) style bank; original sentences in the exam's formats ----------
+// mc: [sentence, options, answer, explanation]; others: [sentence, answers "a|b", explanation, extra]
+const P1=[
+["The new law will come into ___ next January.",["force","power","place","order"],"force","Come into force = vstoupit v platnost."],
+["She didn't ___ any attention to the warning signs.",["pay","give","take","make"],"pay","Pay attention (to) = věnovat pozornost."],
+["We need to ___ a decision before Friday.",["reach","do","get","put"],"reach","Reach a decision (nebo make a decision) = dospět k rozhodnutí."],
+["We've had to ___ off the meeting until next Thursday.",["put","call","take","set"],"put","Put off = odložit na později (until …). Call off = úplně zrušit."],
+["I'm afraid I'm not ___ of finishing it on time.",["capable","able","possible","likely"],"capable","Capable OF + -ing. Able se pojí s to: able to finish."],
+["The film is ___ on a true story.",["based","founded","set","built"],"based","Be based on = být založen na."],
+["She has a good ___ of humour.",["sense","feeling","sensation","taste"],"sense","Sense of humour = smysl pro humor."],
+["Can you ___ me of my dentist appointment tomorrow?",["remind","remember","recall","memorise"],"remind","Remind someone OF something = připomenout někomu. Remember = pamatovat si (sám)."],
+["There's no ___ in arguing about it now.",["point","aim","goal","target"],"point","There's no point in + -ing = nemá smysl."],
+["Prices have ___ sharply over the last year.",["risen","raised","arisen","lifted"],"risen","Rise – rose – risen je nepřechodné (ceny stoupají samy). Raise = zvednout něco."],
+["She ___ her best to finish on time.",["did","made","tried","gave"],"did","Do your best = udělat maximum."],
+["I'd like to ___ advantage of this opportunity.",["take","make","get","have"],"take","Take advantage of = využít."],
+["The company has a good ___ for customer service.",["reputation","fame","name","opinion"],"reputation","Reputation for = pověst v něčem."],
+["They ___ in persuading him to stay.",["succeeded","managed","achieved","accomplished"],"succeeded","Succeed IN + -ing. Manage se pojí s to: managed to persuade."],
+["I can't ___ the difference between the twins.",["tell","say","speak","know"],"tell","Tell the difference = rozeznat rozdíl."],
+["We ran ___ of milk, so I went to the shop.",["out","off","away","down"],"out","Run out of = dojít (zásoby)."],
+["The teacher ___ the students to read the text again.",["encouraged","made","let","suggested"],"encouraged","Encourage someone TO do. Make/let + infinitiv bez to, suggest se s osobou + to nepojí."],
+["___ the heavy rain, the match went ahead.",["Despite","Although","However","Even"],"Despite","Despite + podstatné jméno. Although by potřebovalo celou větu (although it rained)."],
+["She is very ___ in modern art.",["interested","keen","fond","eager"],"interested","Interested IN. Keen ON, fond OF, eager TO."],
+["He tends to ___ his temper when he's tired.",["lose","miss","drop","break"],"lose","Lose your temper = ztratit nervy."],
+["This decision will have a huge ___ on our future.",["impact","result","consequence","outcome"],"impact","Have an impact on = mít dopad na. Result/outcome se s on nepojí."],
+["Please ___ in mind that the shop closes early on Sundays.",["bear","hold","take","put"],"bear","Bear in mind = mít na paměti."],
+["I'll ___ you a lift to the station.",["give","take","bring","make"],"give","Give someone a lift = svézt někoho."],
+["The museum is well worth a ___.",["visit","trip","journey","travel"],"visit","Be worth a visit = stojí za návštěvu."],
+["We had to ___ our plans because of the budget cuts.",["abandon","leave","quit","resign"],"abandon","Abandon plans = vzdát se plánů."],
+["They ___ him of lying to the police.",["accused","blamed","charged","criticised"],"accused","Accuse someone OF. Blame FOR, charge WITH."],
+["It ___ me ages to find a parking space.",["took","spent","lasted","needed"],"took","It takes (someone) time to do = trvá to."],
+["She's very good ___ dealing with difficult customers.",["at","in","on","with"],"at","Good AT something / -ing."],
+["As ___ as I know, the shop opens at nine.",["far","long","much","well"],"far","As far as I know = pokud vím."],
+["He made a ___ effort to be polite.",["deliberate","purposeful","willing","meant"],"deliberate","Make a deliberate effort = záměrně se snažit."],
+["I'm sorry, I didn't ___ to upset you.",["mean","intend","want","aim"],"mean","Didn't mean to = nechtěl jsem (neúmyslně). Intend by v hovoru zněl nepřirozeně."],
+["You should ___ advantage of the sale while it lasts.",["take","make","have","get"],"take","Take advantage of = využít příležitosti."],
+["The match was ___ because of the snow.",["cancelled","removed","deleted","stopped"],"cancelled","Cancel = zrušit (akci). Remove/delete = odstranit/smazat."],
+["I couldn't ___ up my mind which dress to buy.",["make","take","set","put"],"make","Make up your mind = rozhodnout se."],
+["Their new album has been a huge ___.",["hit","strike","blow","beat"],"hit","Be a hit = velký úspěch (píseň, film)."]];
+const P2=[
+["I've lived here ___ I was a child.","since","Since + bod v čase / věta (since I was a child)."],
+["She's been working here ___ ten years.","for","For + doba trvání (for ten years)."],
+["___ you hurry, you'll miss the train.","unless","Unless = pokud ne (if you don't hurry)."],
+["It was ___ a good film that we watched it twice.","such","Such + a + přídavné jméno + podstatné jméno … that."],
+["The film was ___ boring that I fell asleep.","so","So + přídavné jméno … that."],
+["He's the man ___ car was stolen.","whose","Whose = jehož (přivlastnění ve vztažné větě)."],
+["We went out ___ the rain.","in|despite","In the rain = v dešti; despite the rain = navzdory dešti."],
+["She apologised ___ being late.","for","Apologise FOR + -ing."],
+["___ of the students passed the exam – it was too hard.","none","None of = nikdo z."],
+["I'm not used ___ getting up so early.","to","Be used TO + -ing = být zvyklý."],
+["He asked me ___ I had ever been to London.","if|whether","Nepřímá otázka ano/ne: if / whether."],
+["No ___ how hard I try, I can't remember her name.","matter","No matter how = ať jakkoli."],
+["___ though it was cold, we went swimming.","even","Even though = přestože."],
+["This is the best meal I have ___ eaten.","ever","Superlativ + present perfect + ever."],
+["You'd better ___ tell anyone about this.","not","Had better NOT + infinitiv bez to."],
+["She's good at maths, and ___ is her brother.","so","So + pomocné sloveso + podmět = také (so is her brother)."],
+["Hardly ___ I sat down when the phone rang.","had","Hardly had I … when – inverze po hardly."],
+["I'll lend you the money as ___ as you pay it back.","long","As long as = pokud, za podmínky že."],
+["It depends ___ the weather.","on","Depend ON."],
+["There's no point ___ waiting any longer.","in","No point IN + -ing."],
+["In ___ of the bad weather, the flight left on time.","spite","In spite of = navzdory."],
+["We ran out of petrol, ___ meant we had to walk.","which","Which odkazuje na celou předchozí větu (čárka před which)."],
+["He's ___ tall to fit in that car.","too","Too + přídavné jméno + to = příliš … na to, aby."],
+["I wish you ___ stop interrupting me!","would","Wish + would = stížnost na chování někoho jiného."],
+["By ___ time we got there, the shop was closed.","the","By the time = než, do doby kdy."],
+["She succeeded ___ passing the exam.","in","Succeed IN + -ing."],
+["___ it not been for your help, I would have failed.","had","Had it not been for = kdyby nebylo (inverze místo if it hadn't been)."],
+["Not only ___ she sing, but she also plays the guitar.","does","Not only + inverze s pomocným slovesem."],
+["I'd rather walk ___ take the bus.","than","Would rather … than."],
+["It's the first time I ___ ever been abroad.","have|'ve","It's the first time + present perfect."],
+["She looked ___ if she had seen a ghost.","as","As if = jako by."],
+["There were ___ many people that we couldn't get in.","so","So many / so much + podstatné jméno … that."],
+["I'm looking forward ___ hearing from you.","to","Look forward TO + -ing."],
+["He left early ___ order to catch the last bus.","in","In order to = aby."],
+["___ the time being, you can stay with us.","for","For the time being = prozatím."]];
+const P3=[
+["There's a ___ of fresh water in the region.","shortage","Short → shortage (nedostatek).","SHORT"],
+["Her ___ to help others is admirable.","willingness","Willing → willingness (ochota).","WILLING"],
+["The ___ of the bridge took three years.","construction","Construct → construction.","CONSTRUCT"],
+["He was very ___ about the result.","optimistic","Optimism → optimistic (přídavné jméno).","OPTIMISM"],
+["It's ___ to drive without a licence.","illegal","Legal → illegal (zápor před l = il-).","LEGAL"],
+["The ___ of the town has grown rapidly.","population","Populate → population.","POPULATE"],
+["She spoke ___ about her plans.","confidently","Confident → confidently (příslovce).","CONFIDENT"],
+["The film was a huge ___.","success","Succeed → success (podstatné jméno).","SUCCEED"],
+["This medicine is not ___ for children.","suitable","Suit → suitable (vhodný).","SUIT"],
+["Her ___ was the main reason the team won.","leadership","Lead → leader → leadership (vedení).","LEAD"],
+["The handwriting was ___ – I couldn't read a word.","unreadable|illegible","Read → unreadable (nečitelný).","READ"],
+["There has been a significant ___ in sales.","growth","Grow → growth (růst).","GROW"],
+["We were impressed by the ___ of the staff.","friendliness","Friend → friendly → friendliness.","FRIEND"],
+["Her sudden ___ surprised everyone.","arrival","Arrive → arrival (příjezd).","ARRIVE"],
+["The flight was ___ delayed.","unexpectedly","Expect → unexpected → unexpectedly (zápor + příslovce).","EXPECT"],
+["You have to make a ___ before you leave.","decision","Decide → decision.","DECIDE"],
+["The gallery has a ___ collection of paintings.","remarkable","Remark → remarkable (pozoruhodný).","REMARK"],
+["Marie Curie was a famous ___.","scientist","Science → scientist (osoba).","SCIENCE"],
+["We need to reduce our ___ on oil.","dependence","Depend → dependence (závislost).","DEPEND"],
+["She felt a great sense of ___ after the exam.","relief","Relieve → relief (úleva).","RELIEVE"],
+["Smoking is ___ to your health.","harmful","Harm → harmful (škodlivý).","HARM"],
+["The river is badly ___.","polluted","Pollute → polluted (znečištěný).","POLLUTE"],
+["Leaving the children alone was very ___ of them.","irresponsible","Responsible → irresponsible (zápor před r = ir-).","RESPONSIBLE"],
+["Her ___ in the final was impressive.","performance","Perform → performance (výkon).","PERFORM"],
+["It was ___ hot for April.","unusually","Usual → unusually (neobvykle).","USUAL"],
+["There's a strong ___ between the two cases.","similarity","Similar → similarity (podobnost).","SIMILAR"],
+["The ___ of the train was delayed by an hour.","departure","Depart → departure (odjezd).","DEPART"],
+["I found the lecture really ___.","informative","Inform → informative (poučný).","INFORM"],
+["His ___ annoyed everyone at the table.","rudeness","Rude → rudeness (hrubost).","RUDE"],
+["The ___ of the landscape took my breath away.","beauty","Beautiful → beauty (krása).","BEAUTIFUL"],
+["He's a very ___ driver – he never takes risks.","careful","Care → careful (opatrný).","CARE"],
+["The ___ of the city centre will start next year.","development|redevelopment","Develop → development (rozvoj, výstavba).","DEVELOP"],
+["She was ___ with the service and asked for a refund.","dissatisfied|unsatisfied","Satisfy → dissatisfied (nespokojený).","SATISFY"],
+["We had a long ___ about politics.","discussion","Discuss → discussion.","DISCUSS"],
+["The new rules came as a ___ to most people.","surprise","Surprising → surprise (podstatné jméno).","SURPRISING"]];
+const P4=[
+["I haven't seen Tom for years.","It's years ___ Tom.","since i last saw|since i saw","It's (time) since + past simple. Klíčové slovo LAST: since I last saw.","LAST"],
+["It's possible that she missed the bus.","She ___ the bus.","might have missed","Pravděpodobnost v minulosti: might have + příčestí.","MIGHT"],
+["They cancelled the match because of the rain.","The match ___ because of the rain.","was called off","Call off = zrušit; trpný rod: was called off.","CALLED"],
+["I regret not studying harder.","I ___ harder.","wish i had studied|wish i'd studied","Lítost nad minulostí: wish + past perfect.","WISH"],
+["'Do you like jazz?' she asked me.","She asked me ___ jazz.","if i liked","Nepřímá otázka: if + posun času (like → liked).","IF"],
+["It's not necessary for you to come.","You ___ come.","don't have to|do not have to","Don't have to = nemusíš (není to nutné).","HAVE"],
+["Somebody has stolen my wallet.","My wallet ___.","has been stolen","Trpný rod v present perfect: has been + příčestí.","BEEN"],
+["He started working here five years ago.","He ___ five years.","has worked here for|has been working here for","Trvání do současnosti: present perfect + for.","FOR"],
+["I'm sure he didn't take the money.","He ___ the money.","can't have taken|cannot have taken","Jistota, že se něco nestalo: can't have + příčestí.","CAN'T"],
+["Although it was raining, we went out.","We went out ___ raining.","despite it being|in spite of it being","Despite + -ing tvar: despite it being.","DESPITE"],
+["The film was so boring that I left early.","It was ___ that I left early.","such a boring film","Such a + přídavné jméno + podstatné jméno.","SUCH"],
+["I didn't go to the party because I was ill.","I would have gone to the party ___ ill.","if i hadn't been|if i had not been","Třetí kondicionál: if + past perfect.","IF"],
+["It isn't worth repairing this old car.","There's ___ this old car.","no point in repairing|no point repairing","There's no point (in) + -ing.","POINT"],
+["She's too young to drive.","She isn't ___ drive.","old enough to","Not + přídavné jméno + enough to.","OLD"],
+["People say he is a millionaire.","He ___ a millionaire.","is said to be","Neosobní trpná konstrukce: is said to be.","SAID"],
+["I last went to the cinema in May.","I ___ the cinema since May.","haven't been to|have not been to","Present perfect + since.","BEEN"],
+["It was a mistake to sell the house.","We ___ the house.","shouldn't have sold|should not have sold","Výtka k minulosti: shouldn't have + příčestí.","SHOULDN'T"],
+["Could you open the window, please?","Would you ___ the window, please?","mind opening","Would you mind + -ing?","MIND"],
+["I prefer staying at home to going out.","I'd ___ go out.","rather stay at home than|rather stay home than","Would rather + infinitiv + than.","RATHER"],
+["My sister is more patient than me.","I'm not ___ my sister.","as patient as","Not as … as = ne tak … jako.","AS"],
+["They made him wait for an hour.","He ___ for an hour.","was made to wait","V trpném rodě má make + TO: was made to wait.","MADE"],
+["'I'll help you,' she said.","She ___ me.","offered to help","Offer + to + infinitiv.","OFFERED"],
+["We postponed the meeting until Monday.","We ___ until Monday.","put off the meeting|put the meeting off","Put off = odložit.","PUT"],
+["It's the first time I've eaten sushi.","I ___ sushi before.","have never eaten|'ve never eaten","Never + present perfect + before.","NEVER"],
+["I didn't know about the meeting, so I didn't go.","If I ___ about the meeting, I would have gone.","had known","Třetí kondicionál: if + had + příčestí.","HAD"],
+["You can borrow my car, but you must be careful.","You can borrow my car ___ careful.","as long as you are|as long as you're|provided you are|provided you're","As long as = pokud, za podmínky že.","LONG"],
+["It's ages since I spoke to her.","I ___ ages.","haven't spoken to her for|have not spoken to her for","It's … since → haven't … for.","FOR"],
+["They think the thief escaped through the window.","The thief ___ escaped through the window.","is thought to have","Is thought to have + příčestí (minulost).","THOUGHT"]];
+const P5=[
+["By the time we arrived, the film ___ (already / start).","had already started","Děj ukončený před jiným minulým dějem → past perfect."],
+["I ___ (work) here for five years next month.","will have worked|will have been working","Do určitého bodu v budoucnosti → future perfect."],
+["She ___ (live) in Brno since 2019.","has lived|has been living","Since + děj trvající dodnes → present perfect."],
+["If I ___ (know) about it, I would have helped you.","had known","Třetí kondicionál: if + past perfect."],
+["This bridge ___ (build) in 1357.","was built","Trpný rod v minulosti: was + příčestí."],
+["I wish I ___ (not / eat) so much last night.","hadn't eaten|had not eaten","Lítost nad minulostí: wish + past perfect."],
+["While I ___ (drive) home, it started to snow.","was driving","Probíhající děj přerušený jiným → past continuous."],
+["The report must ___ (finish) by Friday.","be finished","Modální sloveso + trpný rod: must be + příčestí."],
+["He denied ___ (steal) the money.","stealing|having stolen","Po deny následuje -ing."],
+["I'm looking forward to ___ (see) you.","seeing","Look forward TO + -ing."],
+["This time tomorrow I ___ (fly) to London.","will be flying","Děj probíhající v určitém okamžiku budoucnosti → future continuous."],
+["She ___ (just / leave) when you called.","had just left","Těsně před jiným minulým dějem → past perfect."],
+["If it ___ (rain) tomorrow, we'll stay at home.","rains","První kondicionál: if + přítomný čas, will v hlavní větě."],
+["If I ___ (be) you, I would apologise.","were|was","Druhý kondicionál – rada: If I were you."],
+["He's used to ___ (work) at night.","working","Be used to + -ing."],
+["I clearly remember ___ (lock) the door.","locking","Remember + -ing = pamatuji si, že jsem to udělal."],
+["Don't forget ___ (lock) the door when you leave.","to lock","Forget + to = zapomenout něco udělat (v budoucnu)."],
+["Look at those clouds! It ___ (rain).","is going to rain|'s going to rain","Předpověď podle toho, co vidím → going to."],
+["I ___ (wait) for over an hour – where have you been?","have been waiting|'ve been waiting","Děj trvající až do teď → present perfect continuous."],
+["She suggested ___ (go) to the cinema.","going","Suggest + -ing."],
+["He ___ (not / smoke) since last year.","hasn't smoked|has not smoked","Since → present perfect."],
+["I'd rather you ___ (not / tell) anyone.","didn't tell|did not tell","I'd rather + jiný podmět + minulý čas."],
+["It's time we ___ (go) home.","went","It's time + podmět + minulý čas."],
+["The car ___ (repair) at the moment.","is being repaired","Trpný rod v průběhovém čase: is being + příčestí."],
+["You ___ (should / tell) me earlier!","should have told","Výtka: should have + příčestí."]];
+const PARTS=[
+ {id:'p1',n:'Část 1 – Výběr slova',d:'Vyber jedno ze čtyř slov: kolokace, frázová slovesa, ustálené spojení.',t:'mc',items:P1},
+ {id:'p2',n:'Část 2 – Doplň jedno slovo',d:'Open cloze: předložky, spojky, členy, pomocná slovesa.',t:'gap',items:P2},
+ {id:'p3',n:'Část 3 – Tvoření slov',d:'Word formation: ze slova v rámečku vytvoř správný tvar.',t:'gap',items:P3},
+ {id:'p4',n:'Část 4 – Transformace vět',d:'Key word transformation: 2–5 slov včetně klíčového slova.',t:'gap',items:P4},
+ {id:'p5',n:'Gramatika – Tvary sloves',d:'Časy, trpný rod, kondicionály, -ing / to.',t:'gap',items:P5}];
+
+// ---------- helpers ----------
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const $=s=>document.querySelector(s);
+const norm=s=>s.trim().toLowerCase().replace(/[’‘`]/g,"'").replace(/[.!?]+$/,'').replace(/\s+/g,' ');
+const okAns=(given,correct,sep)=>correct.split(sep).some(a=>norm(a)===norm(given));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const noCorrect='autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"';
+
+// ---------- spaced repetition (Leitner boxes) ----------
+const DAY=864e5, IV=[6e4,6e5,DAY,3*DAY,7*DAY,21*DAY,60*DAY]; // box -> wait before next showing
+function grade(map,id,ok){
+  const s=map[id]||{b:-1,d:0,r:0,w:0};
+  // known on first sight → straight to 1 day; mistake → back to box 0 (again in a minute)
+  const b=ok?(s.b<0?2:Math.min(s.b+1,IV.length-1)):0;
+  return {...map,[id]:{b,d:Date.now()+IV[b],r:s.r+(ok?1:0),w:s.w+(ok?0:1)}};
+}
+function pickNext(ids,map,last){
+  const now=Date.now(),seen=ids.filter(id=>map[id]&&id!==last);
+  const due=seen.filter(id=>map[id].d<=now).sort((a,b)=>map[a].d-map[b].d);
+  if(due.length)return due[0];
+  const fresh=ids.filter(id=>!map[id]);
+  if(fresh.length)return fresh[Math.random()*fresh.length|0];
+  // everything learned: occasional review of whatever comes up soonest
+  return seen.sort((a,b)=>map[a].d-map[b].d)[0]||ids[0];
+}
+const learned=(map,id)=>map[id]&&map[id].b>=3;
+
+// ---------- verbs ----------
+let S=store.get('verbs-srs',null);
+if(!S){ // migrate progress from the first version
+  const old=store.get('verbs-p',{});S={};
+  for(const k in old)S[k]={b:old[k].s>=2?2:0,d:0,r:old[k].r,w:old[k].w};
+  store.set('verbs-srs',S);
+}
+const VI=V.map(v=>v[0]),byInf=Object.fromEntries(V.map(v=>[v[0],v]));
+const play=$('#play');
+const alts=s=>s.split('/');
+const weakIds=()=>VI.filter(id=>S[id]&&S[id].w>0&&S[id].b<3);
+function mark(inf,ok){S=grade(S,inf,ok);store.set('verbs-srs',S);stats()}
+function stats(){
+  const vals=Object.values(S),r=vals.reduce((a,s)=>a+s.r,0),w=vals.reduce((a,s)=>a+s.w,0),now=Date.now();
+  const k=VI.filter(id=>learned(S,id)).length;
+  $('#s-known').textContent=k;$('#s-due').textContent=vals.filter(s=>s.d<=now).length;
+  $('#s-rate').textContent=r+w?Math.round(r/(r+w)*100)+' %':'–';
+  $('#s-bar').style.width=(k/V.length*100)+'%';
+  $('#s-txt').textContent=`Naučeno ${k} z ${V.length}. Co umíš, vrací se za 1, 3, 7, 21 a 60 dní; chyby hned znovu.`;
+}
+let mode=null,last=null,n=0;
+function start(m){
+  mode=m;n=0;document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  store.set('mode',m);next();
+}
+function next(){
+  if(mode==='list')return showList();
+  const ids=mode==='weak'?weakIds():VI;
+  if(!ids.length){play.innerHTML=`<div class="card"><h2>Žádná problémová slovesa</h2><p>Nemáš žádné neopravené chyby. Pokračuj v jiném režimu.</p></div>`;return}
+  const v=byInf[pickNext(ids,S,last)];last=v[0];n++;
+  if(mode==='cards'||(mode==='weak'&&n%3===0))return showCard(v);
+  if(mode==='quiz'||(mode==='weak'&&n%3===1))return showQuiz(v);
+  showWrite(v);
+}
+function boxLabel(id){const s=S[id];if(!s)return 'nové sloveso';if(s.b>=3)return 'naučené – jen opakování';return s.w?'opakuješ po chybě':'učíš se'}
+function head(id){return `<div class="hint" style="margin:0">${n}. · ${boxLabel(id)}</div>`}
+function showCard(v){
+  play.innerHTML=`${head(v[0])}
+  <div class="flip" id="fl" role="button" tabindex="0" aria-label="Otočit kartičku">
+   <div class="in"><div class="f"><div class="big">${esc(v[0])}</div><div style="margin-top:10px;font-size:22px;opacity:.9">${esc(v[3])}</div><div style="margin-top:22px;font-size:14px;opacity:.8">Řekni si tvary a klepni pro otočení</div></div>
+   <div class="b"><div class="forms"><div><small>infinitiv</small>${esc(v[0])}</div><div><small>minulý čas</small>${esc(v[1])}</div><div><small>příčestí</small>${esc(v[2])}</div></div><div class="cz" style="margin-top:12px">${esc(v[3])}</div></div></div></div>
+  <div class="row" id="rate" hidden><button id="no">Neuměl(a) jsem</button><button class="pri" id="yes">Uměl(a) jsem</button></div>
+  <button id="turn" class="pri" style="width:100%">Otočit</button>`;
+  const fl=$('#fl'),turn=()=>{fl.classList.add('on');$('#rate').hidden=false;$('#turn').hidden=true};
+  fl.onclick=turn;fl.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();turn()}};$('#turn').onclick=turn;
+  $('#yes').onclick=()=>{mark(v[0],true);next()};$('#no').onclick=()=>{mark(v[0],false);next()};
+}
+function showWrite(v){
+  play.innerHTML=`${head(v[0])}<div class="card">
+   <div class="big">${esc(v[0])}</div><div class="cz">${esc(v[3])}</div>
+   <form id="wf">
+    <label for="w1">Minulý čas (past simple)</label><input type="text" id="w1" ${noCorrect} enterkeyhint="next">
+    <label for="w2">Příčestí minulé (past participle)</label><input type="text" id="w2" ${noCorrect} enterkeyhint="done">
+    <div id="fb"></div><button class="pri" id="go" style="width:100%;margin-top:14px">Zkontrolovat</button>
+   </form></div>`;
+  const w1=$('#w1'),w2=$('#w2');let done=false;
+  w1.focus();
+  w1.onkeydown=e=>{if(e.key==='Enter'&&!done){e.preventDefault();w2.focus()}};
+  $('#wf').onsubmit=e=>{e.preventDefault();
+    if(done)return next();
+    const a=okAns(w1.value,v[1],'/'),b=okAns(w2.value,v[2],'/');done=true;
+    w1.className=a?'ok':'bad';w2.className=b?'ok':'bad';w1.readOnly=w2.readOnly=true;
+    mark(v[0],a&&b);
+    $('#fb').innerHTML=`<div class="fb ${a&&b?'ok':'bad'}"><b>${a&&b?'Správně!':'Ne tak docela.'}</b><br>${esc(v[0])} – ${esc(v[1])} – ${esc(v[2])}</div>`;
+    $('#go').textContent='Další sloveso';
+  };
+}
+function showQuiz(v){
+  const ask=Math.random()<.5?1:2,label=ask===1?'minulý čas':'příčestí minulé',right=alts(v[ask])[0];
+  const pool=shuffle(V.filter(x=>alts(x[ask])[0]!==right)).slice(0,3).map(x=>alts(x[ask])[0]);
+  const fake=v[0].replace(/e$/,'')+'ed'; // the classic mistake: treating it as regular
+  const opts=shuffle([...new Set([right,fake,...pool])].slice(0,4));
+  play.innerHTML=`${head(v[0])}<div class="card"><div class="hint" style="margin:0">Jaký je ${label} slovesa</div>
+   <div class="big">${esc(v[0])}</div><div class="cz">${esc(v[3])}</div>
+   <div class="opts">${opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="fb"></div></div>`;
+  play.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
+    const ok=alts(v[ask]).includes(b.dataset.o);mark(v[0],ok);
+    play.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(alts(v[ask]).includes(x.dataset.o))x.classList.add('ok')});
+    if(!ok)b.classList.add('bad');
+    $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Správně!':'Špatně.'}</b><br>${esc(v[0])} – ${esc(v[1])} – ${esc(v[2])}</div><button class="pri" id="nx" style="width:100%;margin-top:12px">Další</button>`;
+    $('#nx').onclick=next;$('#nx').focus();
+  });
+}
+function showList(){
+  const cls=id=>!S[id]?'':S[id].b>=3?'d2':S[id].w&&S[id].b<2?'d0':'d1';
+  play.innerHTML=`<div class="card"><div class="hint" style="margin:0 0 8px"><span class="dot d2"></span>naučené <span class="dot d1" style="margin-left:10px"></span>učíš se <span class="dot d0" style="margin-left:10px"></span>chyby <span class="dot" style="margin-left:10px"></span>nové</div>
+  <div class="vl">${V.map(v=>`<div><span><span class="dot ${cls(v[0])}"></span><b>${esc(v[0])}</b></span><span>${esc(v[1])}</span><span>${esc(v[2])}</span><small>${esc(v[3])}</small></div>`).join('')}</div></div>`;
+}
+document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>start(b.dataset.m));
+$('#reset').onclick=e=>{const b=e.currentTarget;if(b.dataset.c){S={};store.set('verbs-srs',S);stats();b.textContent='Vynulovat pokrok sloves';delete b.dataset.c;start(mode||'cards')}else{b.dataset.c=1;b.textContent='Opravdu vynulovat? Klepni znovu'}};
+
+// ---------- B2 practice ----------
+let R=store.get('b2-srs',{});
+const B=$('#b2');
+const ALL=PARTS.flatMap(p=>p.items.map((it,i)=>({p,it,id:p.id+'-'+i})));
+const byId=Object.fromEntries(ALL.map(x=>[x.id,x]));
+let cur=null,bLast=null,sess={ok:0,n:0};
+function b2Menu(){
+  const now=Date.now(),cnt=list=>list.filter(x=>learned(R,x.id)).length;
+  const dueAll=Object.values(R).filter(s=>s.d<=now).length;
+  B.innerHTML=`<h2>Procvičování B2 First</h2>
+   <p class="hint" style="margin:0">Otázky ve formátu písemné části Use of English zkoušky B2 First. Hned po odpovědi vidíš vysvětlení. Chyby se vracejí, naučené jen občas.</p>
+   <div class="tests">
+    <button data-p="mix" class="pri" style="color:#fff">Mix všech částí<small style="color:#fff;opacity:.85">nekonečné procvičování · k opakování teď: ${dueAll}</small></button>
+    ${PARTS.map(p=>{const l=ALL.filter(x=>x.p===p);return `<button data-p="${p.id}"><span class="tag">${cnt(l)} / ${l.length} naučeno</span><br>${esc(p.n)}<small>${esc(p.d)}</small></button>`}).join('')}
+   </div>
+   <button id="b2reset" style="width:100%;margin-top:24px;font-size:15px;min-height:44px">Vynulovat pokrok B2</button>`;
+  B.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{cur=b.dataset.p;sess={ok:0,n:0};b2Next()});
+  $('#b2reset').onclick=e=>{const b=e.currentTarget;if(b.dataset.c){R={};store.set('b2-srs',R);b2Menu()}else{b.dataset.c=1;b.textContent='Opravdu vynulovat? Klepni znovu'}};
+}
+function b2Next(){
+  const pool=ALL.filter(x=>cur==='mix'||x.p.id===cur).map(x=>x.id);
+  const x=byId[pickNext(pool,R,bLast)];bLast=x.id;
+  const {p,it}=x,s=R[x.id];
+  const status=!s?'nová otázka':s.b>=3?'opakování':s.w?'po chybě':'učíš se';
+  let body;
+  if(p.t==='mc') body=`<div class="q">${esc(it[0]).replace('___','<span class="gap">&nbsp;</span>')}</div>
+    <div class="opts">${shuffle(it[1]).map(o=>`<button type="button" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+  else if(p.id==='p4') body=`<div class="q">${esc(it[0])}</div><div class="key">${esc(it[4])}</div>
+    <div class="q">${esc(it[1]).replace('___','<span class="gap">&nbsp;</span>')}</div>`;
+  else body=`<div class="q">${esc(it[0]).replace('___','<span class="gap">&nbsp;</span>')}</div>${it[3]?`<div class="key">${esc(it[3])}</div>`:''}`;
+  B.innerHTML=`<div class="row" style="align-items:center"><button id="back" style="flex:none;min-height:44px;font-size:15px">← Části</button>
+    <span class="hint" style="margin:0;text-align:right">${sess.n?`${sess.ok}/${sess.n} správně`:''}</span></div>
+   <div class="card"><div class="hint" style="margin:0 0 8px">${esc(p.n)} · ${status}</div>${body}
+    ${p.t==='gap'?`<form id="gf"><input type="text" id="ga" aria-label="Odpověď" ${noCorrect} enterkeyhint="go" style="margin-top:12px"><div id="fb"></div><button class="pri" id="go" style="width:100%;margin-top:12px">Zkontrolovat</button></form>`:'<div id="fb"></div>'}
+   </div>`;
+  $('#back').onclick=b2Menu;
+  const answer=(ok,shown)=>{
+    R=grade(R,x.id,ok);store.set('b2-srs',R);sess={ok:sess.ok+(ok?1:0),n:sess.n+1};
+    const expl=p.t==='mc'?it[3]:p.id==='p4'?it[3]:it[2];
+    $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Správně!':'Špatně.'}</b> Správně: <b>${esc(shown)}</b><div class="ex">${esc(expl)}</div></div>`;
+  };
+  if(p.t==='mc'){
+    B.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
+      const ok=b.dataset.o===it[2];
+      B.querySelectorAll('.opts button').forEach(o=>{o.disabled=true;if(o.dataset.o===it[2])o.classList.add('ok')});
+      if(!ok)b.classList.add('bad');
+      answer(ok,it[2]);
+      $('#fb').insertAdjacentHTML('beforeend','<button class="pri" id="nx" style="width:100%;margin-top:12px">Další otázka</button>');
+      $('#nx').onclick=b2Next;
+    });
+  }else{
+    const inp=$('#ga'),correct=p.id==='p4'?it[2]:it[1];let done=false;
+    inp.focus();
+    $('#gf').onsubmit=e=>{e.preventDefault();
+      if(done)return b2Next(); // Enter again → next question, keyboard stays up
+      done=true;const ok=okAns(inp.value,correct,'|');inp.className=ok?'ok':'bad';inp.readOnly=true;
+      answer(ok,correct.split('|')[0]);$('#go').textContent='Další otázka';
+    };
+  }
+  scrollTo(0,0);
+}
+
+// ---------- tabs ----------
+const tabs={verbs:['Nepravidelná slovesa','Kartičky, psaní, kvíz a chytré opakování'],b2:['Test B2','Procvičování ve formátu B2 First']};
+function tab(k){
+  for(const x in tabs){$('#v-'+x).hidden=x!==k;$('#t-'+x).setAttribute('aria-selected',x===k)}
+  $('#ttl').textContent=tabs[k][0];$('#sub').textContent=tabs[k][1];store.set('tab',k);scrollTo(0,0);
+  if(k==='verbs')stats();
+}
+$('#t-verbs').onclick=()=>tab('verbs');$('#t-b2').onclick=()=>{tab('b2');b2Menu()};
+
+// self-checks
+{const m=grade({},'x',true);console.assert(m.x.b===2&&m.x.d>Date.now(),'first correct → 1 day');
+ const m2=grade(m,'x',false);console.assert(m2.x.b===0&&m2.x.w===1,'mistake → box 0');
+ console.assert(pickNext(['a','b'],{a:{b:5,d:Date.now()+DAY}},null)==='b','new before learned');
+ console.assert(okAns("Can’t have taken.","can't have taken|cannot have taken",'|'),'apostrophes');
+ console.assert(PARTS.every(p=>p.items.every(it=>p.t!=='mc'||it[1].includes(it[2]))),'mc answers in options');}
+
+stats();b2Menu();tab(store.get('tab','verbs'));start(store.get('mode','cards'));
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
+}
+</script>
+</body>
+</html>
