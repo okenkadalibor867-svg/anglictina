@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="cs">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#c8341f">
+<meta name="theme-color" content="#2350d8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Angličtina">
@@ -14,9 +14,9 @@
 <meta name="claude:search" content="Mobilní aplikace na učení angličtiny se dvěma záložkami: nepravidelná slovesa a test B2. Slovesa se procvičují kartičkami, psaním tvarů, kvízem a přehledem, s chytrým opakováním, které naučená slovesa ukazuje jen občas. Část B2 nabízí nekonečné procvičování ve formátu zkoušky B2 First (Use of English) s okamžitým vysvětlením a opakováním chyb. Funguje i offline.">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#fffaf5,#14110f);--card:light-dark(#ffffff,#221d1a);--ink:light-dark(#1c1410,#f6eee8);
---mute:light-dark(#6b5d55,#b5a69c);--line:light-dark(#ecdfd5,#3a312b);
---acc:#c8341f;--acc2:light-dark(#fbe3dc,#4a221a);--acct:light-dark(#c8341f,#ff9b88);
+--bg:light-dark(#f4f6fc,#0e1220);--card:light-dark(#ffffff,#181d2e);--ink:light-dark(#121726,#eef1fa);
+--mute:light-dark(#5b6478,#a3abc0);--line:light-dark(#dfe5f2,#2a3149);
+--acc:#2350d8;--acc2:light-dark(#e4eafd,#1c2a55);--acct:light-dark(#2350d8,#9db4ff);
 --ok:light-dark(#1d7a3e,#5fd38a);--okb:light-dark(#e2f5e8,#183524);--bad:light-dark(#b3261e,#ff8a80);--badb:light-dark(#fde4e1,#3e1c19)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -82,6 +82,7 @@ h2{font-size:24px;margin:8px 0 4px;line-height:1.15}
 <header><h1 id="ttl">Nepravidelná slovesa</h1><p id="sub">Kartičky, psaní, kvíz a chytré opakování</p></header>
 <main>
 <section id="v-verbs">
+ <div id="vhome">
   <div class="stats">
     <div class="stat"><b id="s-known">0</b><span>naučeno</span></div>
     <div class="stat"><b id="s-due">0</b><span>k opakování</span></div>
@@ -96,8 +97,12 @@ h2{font-size:24px;margin:8px 0 4px;line-height:1.15}
     <button data-m="weak">Opakovat chyby<small>jen problémová slovesa</small></button>
     <button data-m="list" style="grid-column:1/-1;min-height:56px">Přehled všech sloves<small>tabulka tvarů a stav naučení</small></button>
   </div>
-  <div id="play"></div>
   <button id="reset" style="width:100%;margin-top:24px;font-size:15px;min-height:44px">Vynulovat pokrok sloves</button>
+ </div>
+ <div id="vplay" hidden>
+  <div class="row" style="align-items:center"><button id="vback" style="flex:none;min-height:44px;font-size:15px">← Režimy</button><span id="vmode" class="tag" style="text-align:right"></span></div>
+  <div id="play"></div>
+ </div>
 </section>
 <section id="v-b2" hidden><div id="b2"></div></section>
 </main>
@@ -358,10 +363,13 @@ function stats(){
   $('#s-txt').textContent=`Naučeno ${k} z ${V.length}. Co umíš, vrací se za 1, 3, 7, 21 a 60 dní; chyby hned znovu.`;
 }
 let mode=null,last=null,n=0;
+const MODES={cards:'Kartičky',write:'Psaní tvarů',quiz:'Kvíz',weak:'Opakovat chyby',list:'Přehled sloves'};
 function start(m){
-  mode=m;n=0;document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
-  store.set('mode',m);next();
+  mode=m;n=0;$('#vhome').hidden=true;$('#vplay').hidden=false;$('#vmode').textContent=MODES[m];
+  scrollTo(0,0);next();
 }
+function home(){mode=null;$('#vplay').hidden=true;$('#vhome').hidden=false;stats();scrollTo(0,0)}
+$('#vback').onclick=home;
 function next(){
   if(mode==='list')return showList();
   const ids=mode==='weak'?weakIds():VI;
@@ -390,18 +398,21 @@ function showWrite(v){
    <form id="wf">
     <label for="w1">Minulý čas (past simple)</label><input type="text" id="w1" ${noCorrect} enterkeyhint="next">
     <label for="w2">Příčestí minulé (past participle)</label><input type="text" id="w2" ${noCorrect} enterkeyhint="done">
-    <div id="fb"></div><button class="pri" id="go" style="width:100%;margin-top:14px">Zkontrolovat</button>
+    <div id="fb"></div><div class="row" style="margin-top:14px"><button type="button" id="idk">Nevím</button><button class="pri" id="go">Zkontrolovat</button></div>
    </form></div>`;
   const w1=$('#w1'),w2=$('#w2');let done=false;
   w1.focus();
   w1.onkeydown=e=>{if(e.key==='Enter'&&!done){e.preventDefault();w2.focus()}};
+  const finish=(a,b,idk)=>{done=true;
+    w1.className=a?'ok':'bad';w2.className=b?'ok':'bad';w1.readOnly=w2.readOnly=true;
+    mark(v[0],a&&b);$('#idk').hidden=true;
+    $('#fb').innerHTML=`<div class="fb ${a&&b?'ok':'bad'}"><b>${a&&b?'Správně!':idk?'Tohle jsou tvary:':'Ne tak docela.'}</b><br>${esc(v[0])} – ${esc(v[1])} – ${esc(v[2])}</div>`;
+    $('#go').textContent='Další sloveso';
+  };
+  $('#idk').onclick=()=>{finish(false,false,true);$('#go').focus()};
   $('#wf').onsubmit=e=>{e.preventDefault();
     if(done)return next();
-    const a=okAns(w1.value,v[1],'/'),b=okAns(w2.value,v[2],'/');done=true;
-    w1.className=a?'ok':'bad';w2.className=b?'ok':'bad';w1.readOnly=w2.readOnly=true;
-    mark(v[0],a&&b);
-    $('#fb').innerHTML=`<div class="fb ${a&&b?'ok':'bad'}"><b>${a&&b?'Správně!':'Ne tak docela.'}</b><br>${esc(v[0])} – ${esc(v[1])} – ${esc(v[2])}</div>`;
-    $('#go').textContent='Další sloveso';
+    finish(okAns(w1.value,v[1],'/'),okAns(w2.value,v[2],'/'),false);
   };
 }
 function showQuiz(v){
@@ -411,14 +422,17 @@ function showQuiz(v){
   const opts=shuffle([...new Set([right,fake,...pool])].slice(0,4));
   play.innerHTML=`${head(v[0])}<div class="card"><div class="hint" style="margin:0">Jaký je ${label} slovesa</div>
    <div class="big">${esc(v[0])}</div><div class="cz">${esc(v[3])}</div>
-   <div class="opts">${opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="fb"></div></div>`;
-  play.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
-    const ok=alts(v[ask]).includes(b.dataset.o);mark(v[0],ok);
+   <div class="opts">${opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+   <button id="idk" style="width:100%;margin-top:10px">Nevím</button><div id="fb"></div></div>`;
+  const pick=b=>{
+    const ok=!!b&&alts(v[ask]).includes(b.dataset.o);mark(v[0],ok);$('#idk').hidden=true;
     play.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(alts(v[ask]).includes(x.dataset.o))x.classList.add('ok')});
-    if(!ok)b.classList.add('bad');
-    $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Správně!':'Špatně.'}</b><br>${esc(v[0])} – ${esc(v[1])} – ${esc(v[2])}</div><button class="pri" id="nx" style="width:100%;margin-top:12px">Další</button>`;
+    if(b&&!ok)b.classList.add('bad');
+    $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Správně!':b?'Špatně.':'Tohle jsou tvary:'}</b><br>${esc(v[0])} – ${esc(v[1])} – ${esc(v[2])}</div><button class="pri" id="nx" style="width:100%;margin-top:12px">Další</button>`;
     $('#nx').onclick=next;$('#nx').focus();
-  });
+  };
+  play.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>pick(b));
+  $('#idk').onclick=()=>pick(null);
 }
 function showList(){
   const cls=id=>!S[id]?'':S[id].b>=3?'d2':S[id].w&&S[id].b<2?'d0':'d1';
@@ -426,7 +440,7 @@ function showList(){
   <div class="vl">${V.map(v=>`<div><span><span class="dot ${cls(v[0])}"></span><b>${esc(v[0])}</b></span><span>${esc(v[1])}</span><span>${esc(v[2])}</span><small>${esc(v[3])}</small></div>`).join('')}</div></div>`;
 }
 document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>start(b.dataset.m));
-$('#reset').onclick=e=>{const b=e.currentTarget;if(b.dataset.c){S={};store.set('verbs-srs',S);stats();b.textContent='Vynulovat pokrok sloves';delete b.dataset.c;start(mode||'cards')}else{b.dataset.c=1;b.textContent='Opravdu vynulovat? Klepni znovu'}};
+$('#reset').onclick=e=>{const b=e.currentTarget;if(b.dataset.c){S={};store.set('verbs-srs',S);stats();b.textContent='Vynulovat pokrok sloves';delete b.dataset.c}else{b.dataset.c=1;b.textContent='Opravdu vynulovat? Klepni znovu'}};
 
 // ---------- B2 practice ----------
 let R=store.get('b2-srs',{});
@@ -461,30 +475,34 @@ function b2Next(){
   B.innerHTML=`<div class="row" style="align-items:center"><button id="back" style="flex:none;min-height:44px;font-size:15px">← Části</button>
     <span class="hint" style="margin:0;text-align:right">${sess.n?`${sess.ok}/${sess.n} správně`:''}</span></div>
    <div class="card"><div class="hint" style="margin:0 0 8px">${esc(p.n)} · ${status}</div>${body}
-    ${p.t==='gap'?`<form id="gf"><input type="text" id="ga" aria-label="Odpověď" ${noCorrect} enterkeyhint="go" style="margin-top:12px"><div id="fb"></div><button class="pri" id="go" style="width:100%;margin-top:12px">Zkontrolovat</button></form>`:'<div id="fb"></div>'}
+    ${p.t==='gap'?`<form id="gf"><input type="text" id="ga" aria-label="Odpověď" ${noCorrect} enterkeyhint="go" style="margin-top:12px"><div id="fb"></div><div class="row" style="margin-top:12px"><button type="button" id="idk">Nevím</button><button class="pri" id="go">Zkontrolovat</button></div></form>`:'<button id="idk" style="width:100%;margin-top:10px">Nevím</button><div id="fb"></div>'}
    </div>`;
   $('#back').onclick=b2Menu;
-  const answer=(ok,shown)=>{
-    R=grade(R,x.id,ok);store.set('b2-srs',R);sess={ok:sess.ok+(ok?1:0),n:sess.n+1};
+  const answer=(ok,shown,idk)=>{
+    R=grade(R,x.id,ok);store.set('b2-srs',R);sess={ok:sess.ok+(ok?1:0),n:sess.n+1};$('#idk').hidden=true;
     const expl=p.t==='mc'?it[3]:p.id==='p4'?it[3]:it[2];
-    $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Správně!':'Špatně.'}</b> Správně: <b>${esc(shown)}</b><div class="ex">${esc(expl)}</div></div>`;
+    $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Správně!':idk?'Nevadí.':'Špatně.'}</b> Správně: <b>${esc(shown)}</b><div class="ex">${esc(expl)}</div></div>`;
   };
   if(p.t==='mc'){
-    B.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
-      const ok=b.dataset.o===it[2];
+    const pick=b=>{
+      const ok=!!b&&b.dataset.o===it[2];
       B.querySelectorAll('.opts button').forEach(o=>{o.disabled=true;if(o.dataset.o===it[2])o.classList.add('ok')});
-      if(!ok)b.classList.add('bad');
-      answer(ok,it[2]);
+      if(b&&!ok)b.classList.add('bad');
+      answer(ok,it[2],!b);
       $('#fb').insertAdjacentHTML('beforeend','<button class="pri" id="nx" style="width:100%;margin-top:12px">Další otázka</button>');
-      $('#nx').onclick=b2Next;
-    });
+      $('#nx').onclick=b2Next;$('#nx').focus();
+    };
+    B.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>pick(b));
+    $('#idk').onclick=()=>pick(null);
   }else{
     const inp=$('#ga'),correct=p.id==='p4'?it[2]:it[1];let done=false;
     inp.focus();
+    const finish=idk=>{done=true;const ok=!idk&&okAns(inp.value,correct,'|');inp.className=ok?'ok':'bad';inp.readOnly=true;
+      answer(ok,correct.split('|')[0],idk);$('#go').textContent='Další otázka'};
+    $('#idk').onclick=()=>{finish(true);$('#go').focus()};
     $('#gf').onsubmit=e=>{e.preventDefault();
       if(done)return b2Next(); // Enter again → next question, keyboard stays up
-      done=true;const ok=okAns(inp.value,correct,'|');inp.className=ok?'ok':'bad';inp.readOnly=true;
-      answer(ok,correct.split('|')[0]);$('#go').textContent='Další otázka';
+      finish(false);
     };
   }
   scrollTo(0,0);
@@ -497,7 +515,7 @@ function tab(k){
   $('#ttl').textContent=tabs[k][0];$('#sub').textContent=tabs[k][1];store.set('tab',k);scrollTo(0,0);
   if(k==='verbs')stats();
 }
-$('#t-verbs').onclick=()=>tab('verbs');$('#t-b2').onclick=()=>{tab('b2');b2Menu()};
+$('#t-verbs').onclick=()=>{tab('verbs');home()};$('#t-b2').onclick=()=>{tab('b2');b2Menu()};
 
 // self-checks
 {const m=grade({},'x',true);console.assert(m.x.b===2&&m.x.d>Date.now(),'first correct → 1 day');
@@ -506,7 +524,7 @@ $('#t-verbs').onclick=()=>tab('verbs');$('#t-b2').onclick=()=>{tab('b2');b2Menu(
  console.assert(okAns("Can’t have taken.","can't have taken|cannot have taken",'|'),'apostrophes');
  console.assert(PARTS.every(p=>p.items.every(it=>p.t!=='mc'||it[1].includes(it[2]))),'mc answers in options');}
 
-stats();b2Menu();tab(store.get('tab','verbs'));start(store.get('mode','cards'));
+stats();b2Menu();tab(store.get('tab','verbs'));
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
 }
 </script>

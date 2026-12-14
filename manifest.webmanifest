@@ -1,12 +1,12 @@
-{
+﻿{
   "name": "Angličtina – slovesa a B2",
   "short_name": "Angličtina",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#c8341f",
-  "theme_color": "#c8341f",
+  "background_color": "#2350d8",
+  "theme_color": "#2350d8",
   "icons": [
     { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
